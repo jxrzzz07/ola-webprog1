@@ -1,43 +1,47 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-
+import './App.css';
 import Layout from './components/Layout';
-import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
+import ArticleListPage from './pages/ArticleListPage';
 import ArticlePage from './pages/ArticlePage';
+import HomePage from './pages/HomePage';
+import NotFoundPage from './pages/NotFoundPage';
+import Guide07NotFoundPage from './pages/Guide07NotFoundPage';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 const routes = [
   {
     path: '/',
     element: <Layout />,
+    errorElement: <NotFoundPage />,
     children: [
       {
         path: '/',
-        element: <HomePage />,
+        element: <HomePage />
       },
       {
         path: '/about',
-        element: <AboutPage />,
+        element: <AboutPage />
       },
       {
         path: '/articles',
-        element: <ArticlePage />,
+        element: <ArticleListPage />
       },
-    ],
+      {
+        path: '/articles/:name',
+        element: <ArticlePage />
+      }
+    ]
   },
+  {
+    path: '/guide-07-coming-soon',
+    element: <Guide07NotFoundPage />
+  }
 ];
 
 const router = createBrowserRouter(routes);
 
 function App() {
-  return (
-  <>
-  <RouterProvider router={router} />
-  </>
-  );
+  return <RouterProvider router={router} />;
 }
-
-<div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-  {/* all your pages/components here */}
-</div>
 
 export default App;

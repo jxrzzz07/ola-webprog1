@@ -136,7 +136,7 @@ const HomePage = () => {
   </div>
 
   <h3 className="mt-3 text-sm font-semibold text-zinc-900">
-    Weekly Workout Plan
+    Workout Programs
   </h3>
 
   <p className="mt-1 text-xs text-zinc-500">

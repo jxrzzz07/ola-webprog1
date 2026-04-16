@@ -1,9 +1,10 @@
 import Button from '../components/Button';
-import back from '../assets/backk.jpg';
-import grid from '../assets/coachingg.jpg';
-import grid1 from '../assets/girlies.jpg';
-import grid2 from '../assets/joshh.jpg';
-import grid3 from '../assets/frontt.jpg';
+import back from '../assets/frontt.jpg';
+import grid from '../assets/merch01.png';
+import grid1 from '../assets/merch02.png';
+import grid2 from '../assets/merch03.png';
+import grid3 from '../assets/merch04.png';
+
 
 const AboutPage = () => {
   return (
@@ -135,7 +136,7 @@ const AboutPage = () => {
 
           <div className="rounded-3xl border-2 border-zinc-900 bg-zinc-100 p-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-zinc-500">
-              Clients Grid
+              Merch Drop
             </p>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -161,7 +162,11 @@ const AboutPage = () => {
               />
             </div>
 
-            <Button className="mt-5">View Section</Button>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button to="/view-merch">
+                  View Merch
+                </Button>
+              </div>
           </div>
         </div>
       </section>
