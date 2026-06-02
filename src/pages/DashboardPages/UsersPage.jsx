@@ -1,245 +1,449 @@
+import { useMemo, useState } from 'react';
+
 import {
   Avatar,
   Box,
+  Button,
   Card,
   CardContent,
   Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControl,
+  InputAdornment,
+  InputLabel,
+  MenuItem,
+  Select,
   Stack,
+  Switch,
+  TextField,
   Typography,
 } from '@mui/material';
 
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+
 import { DataGrid } from '@mui/x-data-grid';
 
-const rows = [
-  {
-    id: 1,
-    name: 'Mark Joriz Ola',
-    email: 'mjorizola@example.com',
-    role: 'Admin',
-    membership: 'Owner',
-    goal: 'Strength',
-    status: 'Active',
-  },
-  {
-    id: 2,
-    name: 'Josh Ramirez',
-    email: 'josh.ramirez@example.com',
-    role: 'Coach',
-    membership: 'Staff',
-    goal: 'Hypertrophy',
-    status: 'Active',
-  },
-  {
-    id: 3,
-    name: 'Aira Santos',
-    email: 'aira.santos@example.com',
-    role: 'Member',
-    membership: 'Premium',
-    goal: 'Weight Loss',
-    status: 'Active',
-  },
-  {
-    id: 4,
-    name: 'Carlo Reyes',
-    email: 'carlo.reyes@example.com',
-    role: 'Member',
-    membership: 'Basic',
-    goal: 'Muscle Gain',
-    status: 'Review',
-  },
-  {
-    id: 5,
-    name: 'Mika Flores',
-    email: 'mika.flores@example.com',
-    role: 'Member',
-    membership: 'Premium',
-    goal: 'Endurance',
-    status: 'Active',
-  },
-  {
-    id: 6,
-    name: 'Lance Cruz',
-    email: 'lance.cruz@example.com',
-    role: 'Member',
-    membership: 'Basic',
-    goal: 'Powerlifting',
-    status: 'Pending',
-  },
-  {
-    id: 7,
-    name: 'Bianca Dela Cruz',
-    email: 'bianca.delacruz@example.com',
-    role: 'Member',
-    membership: 'Premium',
-    goal: 'Cardio',
-    status: 'Active',
-  },
-  {
-    id: 8,
-    name: 'Renz Villanueva',
-    email: 'renz.villanueva@example.com',
-    role: 'Coach',
-    membership: 'Staff',
-    goal: 'Strength',
-    status: 'Active',
-  },
-];
+import usersSeed from '../../data/users.json';
 
-const getInitials = (name) =>
-  name
-    .split(' ')
-    .map((word) => word[0])
-    .slice(0, 2)
-    .join('');
+const roles = ['admin', 'coach', 'member'];
+const genders = ['male', 'female', 'other'];
 
-const columns = [
-  {
-    field: 'name',
-    headerName: 'User',
-    flex: 1.4,
-    minWidth: 300,
-    headerAlign: 'center',
-    align: 'center',
-    renderCell: (params) => (
-      <Box
-        sx={{
-          height: '100%',
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Stack
-          direction="row"
-          alignItems="center"
-          spacing={1.5}
-          sx={{
-            width: 220,
-            justifyContent: 'flex-start',
-          }}
-        >
-          <Avatar
-            sx={{
-              width: 42,
-              height: 42,
-              backgroundColor: '#18181b',
-              fontSize: 13,
-              fontWeight: 950,
-              flexShrink: 0,
-            }}
-          >
-            {getInitials(params.value)}
-          </Avatar>
+const emptyForm = {
+  firstName: '',
+  lastName: '',
+  age: '',
+  gender: 'male',
+  contactNumber: '',
+  email: '',
+  role: 'member',
+  username: '',
+  password: '',
+  address: '',
+  isActive: true,
+};
 
-          <Box sx={{ minWidth: 0 }}>
-            <Typography
-              variant="body2"
-              sx={{
-                fontWeight: 950,
-                lineHeight: 1.2,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                textAlign: 'left',
-              }}
-            >
-              {params.value}
-            </Typography>
+const labelize = (value) =>
+  value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : '';
 
-            <Typography
-              variant="caption"
-              sx={{
-                color: '#71717a',
-                lineHeight: 1.2,
-                display: 'block',
-                mt: 0.5,
-                textAlign: 'left',
-              }}
-            >
-              ID #{params.row.id}
-            </Typography>
-          </Box>
-        </Stack>
-      </Box>
-    ),
-  },
-  {
-    field: 'email',
-    headerName: 'Email',
-    flex: 1.2,
-    minWidth: 230,
-  },
-  {
-    field: 'role',
-    headerName: 'Role',
-    width: 140,
-    headerAlign: 'center',
-    align: 'center',
-    renderCell: (params) => (
-      <Chip
-        label={params.value}
-        size="small"
-        color={
-          params.value === 'Admin'
-            ? 'secondary'
-            : params.value === 'Coach'
-              ? 'primary'
-              : 'default'
-        }
-        sx={{ fontWeight: 800 }}
-      />
-    ),
-  },
-  {
-    field: 'membership',
-    headerName: 'Membership',
-    width: 150,
-    headerAlign: 'center',
-    align: 'center',
-  },
-  {
-    field: 'goal',
-    headerName: 'Fitness Goal',
-    width: 170,
-    headerAlign: 'center',
-    align: 'center',
-  },
-  {
-    field: 'status',
-    headerName: 'Status',
-    width: 140,
-    headerAlign: 'center',
-    align: 'center',
-    renderCell: (params) => (
-      <Chip
-        label={params.value}
-        size="small"
-        color={
-          params.value === 'Active'
-            ? 'success'
-            : params.value === 'Review'
-              ? 'warning'
-              : 'default'
-        }
-        sx={{ fontWeight: 800 }}
-      />
-    ),
-  },
-];
+const loadUsers = () =>
+  usersSeed.map((user, index) => ({
+    id: index + 1,
+    firstName: String(user.firstName ?? ''),
+    lastName: String(user.lastName ?? ''),
+    age: String(user.age ?? ''),
+    gender: String(user.gender ?? 'male').toLowerCase(),
+    contactNumber: String(user.contactNumber ?? ''),
+    email: String(user.email ?? ''),
+    role: String(user.role ?? 'member').toLowerCase(),
+    username: String(user.username ?? ''),
+    password: String(user.password ?? ''),
+    address: String(user.address ?? ''),
+    isActive: Boolean(user.isActive),
+  }));
+
+const getInitials = (firstName, lastName) =>
+  `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
 
 const UsersPage = () => {
+  const [users, setUsers] = useState(loadUsers);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [genderFilter, setGenderFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+
+  const [open, setOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [errors, setErrors] = useState({});
+
+  const filteredUsers = useMemo(() => {
+    const keyword = searchTerm.trim().toLowerCase();
+
+    return users.filter((user) => {
+      const matchesSearch =
+        keyword === '' ||
+        user.firstName.toLowerCase().includes(keyword) ||
+        user.lastName.toLowerCase().includes(keyword) ||
+        user.email.toLowerCase().includes(keyword) ||
+        user.username.toLowerCase().includes(keyword);
+
+      const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+      const matchesGender =
+        genderFilter === 'all' || user.gender === genderFilter;
+
+      const matchesStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'active' && user.isActive) ||
+        (statusFilter === 'inactive' && !user.isActive);
+
+      return matchesSearch && matchesRole && matchesGender && matchesStatus;
+    });
+  }, [users, searchTerm, roleFilter, genderFilter, statusFilter]);
+
+  const validateForm = () => {
+    const nextErrors = {};
+
+    if (!form.firstName.trim()) {
+      nextErrors.firstName = 'First name is required.';
+    }
+
+    if (!form.lastName.trim()) {
+      nextErrors.lastName = 'Last name is required.';
+    }
+
+    if (!form.email.trim()) {
+      nextErrors.email = 'Email is required.';
+    }
+
+    if (!form.username.trim()) {
+      nextErrors.username = 'Username is required.';
+    } else if (form.username.includes(' ')) {
+      nextErrors.username = 'Username must not contain spaces.';
+    }
+
+    if (!form.password.trim()) {
+      nextErrors.password = 'Password is required.';
+    } else if (form.password.length < 8) {
+      nextErrors.password = 'Password must be at least 8 characters.';
+    }
+
+    if (!form.contactNumber.trim()) {
+      nextErrors.contactNumber = 'Contact number is required.';
+    } else if (!/^\d{11}$/.test(form.contactNumber)) {
+      nextErrors.contactNumber = 'Contact number must be exactly 11 digits.';
+    }
+
+    if (!form.age.trim()) {
+      nextErrors.age = 'Age is required.';
+    } else if (!/^\d+$/.test(form.age)) {
+      nextErrors.age = 'Age must be a number only.';
+    }
+
+    setErrors(nextErrors);
+
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleOpenAdd = () => {
+    setEditingUser(null);
+    setForm(emptyForm);
+    setErrors({});
+    setOpen(true);
+  };
+
+  const handleOpenEdit = (user) => {
+    setEditingUser(user);
+    setForm({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      age: user.age,
+      gender: user.gender,
+      contactNumber: user.contactNumber,
+      email: user.email,
+      role: user.role,
+      username: user.username,
+      password: user.password,
+      address: user.address,
+      isActive: user.isActive,
+    });
+    setErrors({});
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+    setEditingUser(null);
+    setForm(emptyForm);
+    setErrors({});
+  };
+
+  const handleChange = (field) => (event) => {
+    const value =
+      field === 'isActive' ? event.target.checked : event.target.value;
+
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+    }));
+
+    setErrors((current) => ({
+      ...current,
+      [field]: '',
+    }));
+  };
+
+  const handleSave = () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    if (editingUser) {
+      setUsers((current) =>
+        current.map((user) =>
+          user.id === editingUser.id
+            ? {
+                ...user,
+                ...form,
+              }
+            : user
+        )
+      );
+    } else {
+      setUsers((current) => [
+        ...current,
+        {
+          id: current.length ? Math.max(...current.map((user) => user.id)) + 1 : 1,
+          ...form,
+        },
+      ]);
+    }
+
+    handleClose();
+  };
+
+  const handleToggleStatus = (id) => {
+    setUsers((current) =>
+      current.map((user) =>
+        user.id === id
+          ? {
+              ...user,
+              isActive: !user.isActive,
+            }
+          : user
+      )
+    );
+  };
+
+  const columns = [
+    {
+      field: 'fullName',
+      headerName: 'Full Name',
+      flex: 1.5,
+      minWidth: 280,
+      headerAlign: 'center',
+      align: 'center',
+      valueGetter: (_value, row) => `${row.firstName} ${row.lastName}`,
+      renderCell: (params) => (
+        <Box
+          sx={{
+            height: '100%',
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1.5}
+            sx={{
+              width: 230,
+              justifyContent: 'flex-start',
+            }}
+          >
+            <Avatar
+              sx={{
+                width: 42,
+                height: 42,
+                backgroundColor: '#18181b',
+                fontSize: 13,
+                fontWeight: 950,
+                flexShrink: 0,
+              }}
+            >
+              {getInitials(params.row.firstName, params.row.lastName)}
+            </Avatar>
+
+            <Box sx={{ minWidth: 0, textAlign: 'left' }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 950,
+                  lineHeight: 1.2,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {params.row.firstName} {params.row.lastName}
+              </Typography>
+
+              <Typography
+                variant="caption"
+                sx={{
+                  color: '#71717a',
+                  lineHeight: 1.2,
+                  display: 'block',
+                  mt: 0.5,
+                }}
+              >
+                @{params.row.username}
+              </Typography>
+            </Box>
+          </Stack>
+        </Box>
+      ),
+    },
+    {
+      field: 'email',
+      headerName: 'Email',
+      flex: 1.3,
+      minWidth: 230,
+    },
+    {
+      field: 'role',
+      headerName: 'Role',
+      width: 130,
+      headerAlign: 'center',
+      align: 'center',
+      renderCell: (params) => (
+        <Chip
+          label={labelize(params.value)}
+          size="small"
+          color={
+            params.value === 'admin'
+              ? 'secondary'
+              : params.value === 'coach'
+                ? 'primary'
+                : 'default'
+          }
+          sx={{ fontWeight: 800 }}
+        />
+      ),
+    },
+    {
+      field: 'gender',
+      headerName: 'Gender',
+      width: 130,
+      headerAlign: 'center',
+      align: 'center',
+      valueFormatter: (value) => labelize(value),
+    },
+    {
+      field: 'contactNumber',
+      headerName: 'Contact No.',
+      width: 150,
+      headerAlign: 'center',
+      align: 'center',
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      width: 130,
+      headerAlign: 'center',
+      align: 'center',
+      renderCell: (params) => (
+        <Chip
+          label={params.value ? 'Active' : 'Inactive'}
+          size="small"
+          color={params.value ? 'success' : 'default'}
+          sx={{ fontWeight: 800 }}
+        />
+      ),
+    },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 220,
+      headerAlign: 'center',
+      align: 'center',
+      sortable: false,
+      renderCell: (params) => (
+        <Stack direction="row" spacing={1}>
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={() => handleOpenEdit(params.row)}
+            sx={{
+              borderRadius: '8px',
+              fontWeight: 900,
+              borderColor: '#18181b',
+              color: '#18181b',
+            }}
+          >
+            Edit
+          </Button>
+
+          <Button
+            size="small"
+            variant="contained"
+            color={params.row.isActive ? 'warning' : 'success'}
+            onClick={() => handleToggleStatus(params.row.id)}
+            sx={{
+              borderRadius: '8px',
+              fontWeight: 900,
+            }}
+          >
+            {params.row.isActive ? 'Deactivate' : 'Activate'}
+          </Button>
+        </Stack>
+      ),
+    },
+  ];
+
   return (
     <Box sx={{ width: '100%' }}>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 950 }}>
-          Users
-        </Typography>
+<Stack
+  direction={{ xs: 'column', sm: 'row' }}
+  alignItems={{ xs: 'flex-start', sm: 'center' }}
+  gap={2}
+  sx={{ mb: 3, width: '100%' }}
+>
+  <Box>
+    <Typography variant="h4" sx={{ fontWeight: 950 }}>
+      Users
+    </Typography>
 
-        <Typography sx={{ color: '#71717a', mt: 0.8 }}>
-          User list for MJ Lifting Club members, coaches, and administrators.
-        </Typography>
-      </Box>
+    <Typography sx={{ color: '#71717a', mt: 0.8 }}>
+      Search, filter, add, and manage MJ Lifting Club users.
+    </Typography>
+  </Box>
+
+  <Button
+    variant="contained"
+    startIcon={<AddRoundedIcon />}
+    onClick={handleOpenAdd}
+    sx={{
+      ml: { xs: 0, sm: 'auto' },
+      backgroundColor: '#18181b',
+      borderRadius: '10px',
+      px: 3,
+      py: 1.2,
+      fontWeight: 900,
+      boxShadow: '4px 4px 0 #71717a',
+      '&:hover': {
+        backgroundColor: '#27272a',
+      },
+    }}
+  >
+    Add User
+  </Button>
+</Stack>
 
       <Card
         elevation={0}
@@ -251,6 +455,77 @@ const UsersPage = () => {
         }}
       >
         <CardContent sx={{ p: 3 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                md: '2fr repeat(3, 1fr)',
+              },
+              gap: 2,
+              mb: 3,
+            }}
+          >
+            <TextField
+              label="Search users"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Search by first name, last name, email, or username"
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchRoundedIcon />
+                  </InputAdornment>
+                ),
+              }}
+            />
+
+            <FormControl>
+              <InputLabel>Role</InputLabel>
+              <Select
+                label="Role"
+                value={roleFilter}
+                onChange={(event) => setRoleFilter(event.target.value)}
+              >
+                <MenuItem value="all">All Roles</MenuItem>
+                {roles.map((role) => (
+                  <MenuItem key={role} value={role}>
+                    {labelize(role)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl>
+              <InputLabel>Gender</InputLabel>
+              <Select
+                label="Gender"
+                value={genderFilter}
+                onChange={(event) => setGenderFilter(event.target.value)}
+              >
+                <MenuItem value="all">All Genders</MenuItem>
+                {genders.map((gender) => (
+                  <MenuItem key={gender} value={gender}>
+                    {labelize(gender)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl>
+              <InputLabel>Status</InputLabel>
+              <Select
+                label="Status"
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+              >
+                <MenuItem value="all">All Status</MenuItem>
+                <MenuItem value="active">Active</MenuItem>
+                <MenuItem value="inactive">Inactive</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
+
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             justifyContent="space-between"
@@ -264,12 +539,14 @@ const UsersPage = () => {
               </Typography>
 
               <Typography variant="body2" sx={{ color: '#71717a' }}>
-                Sample user data prepared for the next activity.
+                Showing {filteredUsers.length} out of {users.length} users.
               </Typography>
             </Box>
 
             <Chip
-              label={`${rows.length} Users`}
+              label={`${filteredUsers.length} Result${
+                filteredUsers.length === 1 ? '' : 's'
+              }`}
               sx={{
                 border: '2px solid #18181b',
                 backgroundColor: '#ffffff',
@@ -278,24 +555,24 @@ const UsersPage = () => {
             />
           </Stack>
 
-          <Box sx={{ width: '100%', minHeight: 710 }}>
+          <Box sx={{ width: '100%', minHeight: 650 }}>
             <DataGrid
-              rows={rows}
+              rows={filteredUsers}
               columns={columns}
               rowHeight={72}
               columnHeaderHeight={58}
-              pageSizeOptions={[8]}
+              pageSizeOptions={[5, 8]}
               initialState={{
                 pagination: {
                   paginationModel: {
-                    pageSize: 8,
+                    pageSize: 5,
                   },
                 },
               }}
               disableRowSelectionOnClick
               sx={{
                 width: '100%',
-                minHeight: 710,
+                minHeight: 650,
                 border: '2px solid #e4e4e7',
                 borderRadius: '10px',
                 overflow: 'hidden',
@@ -328,6 +605,156 @@ const UsersPage = () => {
           </Box>
         </CardContent>
       </Card>
+
+      <Dialog open={open} onClose={handleClose} fullWidth maxWidth="md">
+        <DialogTitle sx={{ fontWeight: 950 }}>
+          {editingUser ? 'Edit User' : 'Add User'}
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                sm: 'repeat(2, 1fr)',
+              },
+              gap: 2,
+              pt: 1,
+            }}
+          >
+            <TextField
+              label="First Name"
+              value={form.firstName}
+              onChange={handleChange('firstName')}
+              error={Boolean(errors.firstName)}
+              helperText={errors.firstName}
+            />
+
+            <TextField
+              label="Last Name"
+              value={form.lastName}
+              onChange={handleChange('lastName')}
+              error={Boolean(errors.lastName)}
+              helperText={errors.lastName}
+            />
+
+            <TextField
+              label="Age"
+              value={form.age}
+              onChange={handleChange('age')}
+              error={Boolean(errors.age)}
+              helperText={errors.age}
+            />
+
+            <FormControl>
+              <InputLabel>Gender</InputLabel>
+              <Select
+                label="Gender"
+                value={form.gender}
+                onChange={handleChange('gender')}
+              >
+                {genders.map((gender) => (
+                  <MenuItem key={gender} value={gender}>
+                    {labelize(gender)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <TextField
+              label="Contact Number"
+              value={form.contactNumber}
+              onChange={handleChange('contactNumber')}
+              error={Boolean(errors.contactNumber)}
+              helperText={errors.contactNumber || 'Must be exactly 11 digits'}
+            />
+
+            <TextField
+              label="Email"
+              value={form.email}
+              onChange={handleChange('email')}
+              error={Boolean(errors.email)}
+              helperText={errors.email}
+            />
+
+            <FormControl>
+              <InputLabel>Role</InputLabel>
+              <Select
+                label="Role"
+                value={form.role}
+                onChange={handleChange('role')}
+              >
+                {roles.map((role) => (
+                  <MenuItem key={role} value={role}>
+                    {labelize(role)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <TextField
+              label="Username"
+              value={form.username}
+              onChange={handleChange('username')}
+              error={Boolean(errors.username)}
+              helperText={errors.username || 'Username must not contain spaces'}
+            />
+
+            <TextField
+              label="Password"
+              type="password"
+              value={form.password}
+              onChange={handleChange('password')}
+              error={Boolean(errors.password)}
+              helperText={errors.password || 'Password must be at least 8 characters'}
+            />
+
+            <TextField
+              label="Address"
+              value={form.address}
+              onChange={handleChange('address')}
+            />
+
+            <Stack direction="row" alignItems="center" spacing={1}>
+              <Switch
+                checked={form.isActive}
+                onChange={handleChange('isActive')}
+              />
+              <Typography fontWeight={800}>
+                {form.isActive ? 'Active user' : 'Inactive user'}
+              </Typography>
+            </Stack>
+          </Box>
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2 }}>
+          <Button
+            onClick={handleClose}
+            sx={{
+              color: '#18181b',
+              fontWeight: 900,
+            }}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={handleSave}
+            sx={{
+              backgroundColor: '#18181b',
+              borderRadius: '8px',
+              fontWeight: 900,
+              '&:hover': {
+                backgroundColor: '#27272a',
+              },
+            }}
+          >
+            {editingUser ? 'Save Changes' : 'Add User'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

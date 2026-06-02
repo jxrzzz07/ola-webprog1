@@ -1,0 +1,67 @@
+[
+  {
+    "firstName": "Mark",
+    "lastName": "Ola",
+    "age": "23",
+    "gender": "male",
+    "contactNumber": "09171234567",
+    "email": "mark.ola@example.com",
+    "role": "admin",
+    "username": "markola",
+    "password": "markola123",
+    "address": "Valenzuela City, Metro Manila",
+    "isActive": true
+  },
+  {
+    "firstName": "Josh",
+    "lastName": "Ramirez",
+    "age": "25",
+    "gender": "male",
+    "contactNumber": "09281234567",
+    "email": "josh.ramirez@example.com",
+    "role": "coach",
+    "username": "joshramirez",
+    "password": "josh12345",
+    "address": "Quezon City, Metro Manila",
+    "isActive": true
+  },
+  {
+    "firstName": "Aira",
+    "lastName": "Santos",
+    "age": "22",
+    "gender": "female",
+    "contactNumber": "09391234567",
+    "email": "aira.santos@example.com",
+    "role": "member",
+    "username": "airasantos",
+    "password": "aira12345",
+    "address": "Manila City, Metro Manila",
+    "isActive": true
+  },
+  {
+    "firstName": "Carlo",
+    "lastName": "Reyes",
+    "age": "28",
+    "gender": "male",
+    "contactNumber": "09451234567",
+    "email": "carlo.reyes@example.com",
+    "role": "member",
+    "username": "carloreyes",
+    "password": "carlo1234",
+    "address": "Caloocan City, Metro Manila",
+    "isActive": false
+  },
+  {
+    "firstName": "Mika",
+    "lastName": "Flores",
+    "age": "24",
+    "gender": "female",
+    "contactNumber": "09561234567",
+    "email": "mika.flores@example.com",
+    "role": "member",
+    "username": "mikaflores",
+    "password": "mika12345",
+    "address": "Pasig City, Metro Manila",
+    "isActive": true
+  }
+]
