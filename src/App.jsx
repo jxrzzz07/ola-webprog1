@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 
 import Layout from './components/Layout';
 import AuthLayout from './layouts/AuthLayout';
+import DashLayout from './layouts/DashLayout';
 
 import AboutPage from './pages/AboutPage';
 import ArticleListPage from './pages/ArticleListPage';
@@ -13,6 +14,10 @@ import Guide07NotFoundPage from './pages/Guide07NotFoundPage';
 
 import SignInPage from './pages/AuthPages/SignInPage';
 import SignUpPage from './pages/AuthPages/SignUpPage';
+
+import DashboardPage from './pages/DashboardPages/DashboardPage';
+import ReportsPage from './pages/DashboardPages/ReportsPage';
+import UsersPage from './pages/DashboardPages/UsersPage';
 
 const routes = [
   {
@@ -54,6 +59,25 @@ const routes = [
       {
         path: 'signup',
         element: <SignUpPage />
+      }
+    ]
+  },
+  {
+    path: '/dashboard',
+    element: <DashLayout />,
+    errorElement: <NotFoundPage />,
+    children: [
+      {
+        index: true,
+        element: <DashboardPage />
+      },
+      {
+        path: 'reports',
+        element: <ReportsPage />
+      },
+      {
+        path: 'users',
+        element: <UsersPage />
       }
     ]
   },

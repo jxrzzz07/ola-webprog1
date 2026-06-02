@@ -6,6 +6,7 @@ const links = [
   { label: 'Home', to: '/' },
   { label: 'About', to: '/about' },
   { label: 'Articles', to: '/articles' },
+  { label: 'Dashboard', to: '/dashboard' },
 ];
 
 const navLinkClasses = ({ isActive }) =>
@@ -31,7 +32,7 @@ const NavBar = () => {
               MJ Lifting Club
             </p>
             <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-zinc-500">
-              Wireframe Studio
+              Fitness System
             </p>
           </div>
         </div>
