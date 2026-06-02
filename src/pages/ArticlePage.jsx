@@ -9,7 +9,7 @@ function ArticlePage() {
   if (!article) {
     return (
       <div className="mx-auto w-full max-w-8xl flex-col gap-6 px-4 sm:px-6 lg:px-8">
-        <section className="border-y-2 border-zinc-900 bg-zinc-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <section className="border-y-2 border-zinc-900 bg-zinc-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           <div className="mx-auto max-w-3xl">
             <h1 className="text-3xl font-bold text-zinc-900">Article not found</h1>
             <Button to="/articles" className="mt-6">Back to Articles</Button>
@@ -21,7 +21,7 @@ function ArticlePage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:px-8">
-      <section className="border-y-2 border-zinc-900 bg-zinc-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <section className="border-y-2 border-zinc-900 bg-zinc-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="max-w-3xl">
           <div className="mb-4">
             <Button to="/articles">← Back to Articles</Button>
@@ -38,7 +38,7 @@ function ArticlePage() {
         </div>
       </section>
 
-      <section className="border-y-2 border-zinc-900 bg-zinc-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <section className="border-y-2 border-zinc-900 bg-zinc-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="mx-auto max-w-3xl">
             <div className="relative flex aspect-4/3 items-center justify-center rounded-[1.25rem] overflow-hidden mb-8">
               <img
