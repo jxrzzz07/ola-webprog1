@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import {
   Avatar,
@@ -23,13 +23,19 @@ import {
 } from '@mui/material';
 
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 
 import { DataGrid } from '@mui/x-data-grid';
 
-import usersSeed from '../../data/users.json';
+import {
+  createUser,
+  deleteUser,
+  fetchUsers,
+  updateUser,
+} from '../../services/UserService';
 
-const roles = ['admin', 'coach', 'member'];
+const roles = ['admin', 'editor', 'viewer'];
 const genders = ['male', 'female', 'other'];
 
 const emptyForm = {
@@ -39,7 +45,7 @@ const emptyForm = {
   gender: 'male',
   contactNumber: '',
   email: '',
-  role: 'member',
+  role: 'editor',
   username: '',
   password: '',
   address: '',
@@ -49,27 +55,11 @@ const emptyForm = {
 const labelize = (value) =>
   value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : '';
 
-const loadUsers = () =>
-  usersSeed.map((user, index) => ({
-    id: index + 1,
-    firstName: String(user.firstName ?? ''),
-    lastName: String(user.lastName ?? ''),
-    age: String(user.age ?? ''),
-    gender: String(user.gender ?? 'male').toLowerCase(),
-    contactNumber: String(user.contactNumber ?? ''),
-    email: String(user.email ?? ''),
-    role: String(user.role ?? 'member').toLowerCase(),
-    username: String(user.username ?? ''),
-    password: String(user.password ?? ''),
-    address: String(user.address ?? ''),
-    isActive: Boolean(user.isActive),
-  }));
-
 const getInitials = (firstName, lastName) =>
   `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
 
 const UsersPage = () => {
-  const [users, setUsers] = useState(loadUsers);
+  const [users, setUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [genderFilter, setGenderFilter] = useState('all');
@@ -79,6 +69,28 @@ const UsersPage = () => {
   const [editingUser, setEditingUser] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
+  const [pageError, setPageError] = useState('');
+
+  const loadUsers = async () => {
+    try {
+      setPageError('');
+
+      const { data } = await fetchUsers();
+
+      setUsers(
+        data.map((user) => ({
+          id: user._id,
+          ...user,
+        }))
+      );
+    } catch (error) {
+      setPageError(error.response?.data?.message || 'Failed to load users.');
+    }
+  };
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
 
   const filteredUsers = useMemo(() => {
     const keyword = searchTerm.trim().toLowerCase();
@@ -86,10 +98,10 @@ const UsersPage = () => {
     return users.filter((user) => {
       const matchesSearch =
         keyword === '' ||
-        user.firstName.toLowerCase().includes(keyword) ||
-        user.lastName.toLowerCase().includes(keyword) ||
-        user.email.toLowerCase().includes(keyword) ||
-        user.username.toLowerCase().includes(keyword);
+        user.firstName?.toLowerCase().includes(keyword) ||
+        user.lastName?.toLowerCase().includes(keyword) ||
+        user.email?.toLowerCase().includes(keyword) ||
+        user.username?.toLowerCase().includes(keyword);
 
       const matchesRole = roleFilter === 'all' || user.role === roleFilter;
       const matchesGender =
@@ -107,17 +119,9 @@ const UsersPage = () => {
   const validateForm = () => {
     const nextErrors = {};
 
-    if (!form.firstName.trim()) {
-      nextErrors.firstName = 'First name is required.';
-    }
-
-    if (!form.lastName.trim()) {
-      nextErrors.lastName = 'Last name is required.';
-    }
-
-    if (!form.email.trim()) {
-      nextErrors.email = 'Email is required.';
-    }
+    if (!form.firstName.trim()) nextErrors.firstName = 'First name is required.';
+    if (!form.lastName.trim()) nextErrors.lastName = 'Last name is required.';
+    if (!form.email.trim()) nextErrors.email = 'Email is required.';
 
     if (!form.username.trim()) {
       nextErrors.username = 'Username is required.';
@@ -125,23 +129,23 @@ const UsersPage = () => {
       nextErrors.username = 'Username must not contain spaces.';
     }
 
-    if (!form.password.trim()) {
-      nextErrors.password = 'Password is required.';
-    } else if (form.password.length < 8) {
-      nextErrors.password = 'Password must be at least 8 characters.';
+    if (!editingUser || form.password) {
+      if (!form.password.trim()) {
+        nextErrors.password = 'Password is required.';
+      } else if (form.password.length < 8) {
+        nextErrors.password = 'Password must be at least 8 characters.';
+      }
     }
 
-    if (!form.contactNumber.trim()) {
-      nextErrors.contactNumber = 'Contact number is required.';
-    } else if (!/^\d{11}$/.test(form.contactNumber)) {
+    if (!/^\d{11}$/.test(form.contactNumber)) {
       nextErrors.contactNumber = 'Contact number must be exactly 11 digits.';
     }
 
-    if (!form.age.trim()) {
-      nextErrors.age = 'Age is required.';
-    } else if (!/^\d+$/.test(form.age)) {
+    if (!/^\d+$/.test(form.age)) {
       nextErrors.age = 'Age must be a number only.';
     }
+
+    if (!form.address.trim()) nextErrors.address = 'Address is required.';
 
     setErrors(nextErrors);
 
@@ -158,17 +162,17 @@ const UsersPage = () => {
   const handleOpenEdit = (user) => {
     setEditingUser(user);
     setForm({
-      firstName: user.firstName,
-      lastName: user.lastName,
-      age: user.age,
-      gender: user.gender,
-      contactNumber: user.contactNumber,
-      email: user.email,
-      role: user.role,
-      username: user.username,
-      password: user.password,
-      address: user.address,
-      isActive: user.isActive,
+      firstName: user.firstName || '',
+      lastName: user.lastName || '',
+      age: user.age || '',
+      gender: user.gender || 'male',
+      contactNumber: user.contactNumber || '',
+      email: user.email || '',
+      role: user.role || 'editor',
+      username: user.username || '',
+      password: '',
+      address: user.address || '',
+      isActive: Boolean(user.isActive),
     });
     setErrors({});
     setOpen(true);
@@ -196,46 +200,52 @@ const UsersPage = () => {
     }));
   };
 
-  const handleSave = () => {
-    if (!validateForm()) {
-      return;
-    }
+  const handleSave = async () => {
+    if (!validateForm()) return;
 
-    if (editingUser) {
-      setUsers((current) =>
-        current.map((user) =>
-          user.id === editingUser.id
-            ? {
-                ...user,
-                ...form,
-              }
-            : user
-        )
-      );
-    } else {
-      setUsers((current) => [
-        ...current,
-        {
-          id: current.length ? Math.max(...current.map((user) => user.id)) + 1 : 1,
-          ...form,
-        },
-      ]);
-    }
+    try {
+      const payload = { ...form };
 
-    handleClose();
+      if (editingUser && !payload.password) {
+        delete payload.password;
+      }
+
+      if (editingUser) {
+        await updateUser(editingUser.id, payload);
+      } else {
+        await createUser(payload);
+      }
+
+      await loadUsers();
+      handleClose();
+    } catch (error) {
+      setPageError(error.response?.data?.message || 'Failed to save user.');
+    }
   };
 
-  const handleToggleStatus = (id) => {
-    setUsers((current) =>
-      current.map((user) =>
-        user.id === id
-          ? {
-              ...user,
-              isActive: !user.isActive,
-            }
-          : user
-      )
-    );
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm('Delete this user?');
+
+    if (!confirmed) return;
+
+    try {
+      await deleteUser(id);
+      await loadUsers();
+    } catch (error) {
+      setPageError(error.response?.data?.message || 'Failed to delete user.');
+    }
+  };
+
+  const handleToggleStatus = async (user) => {
+    try {
+      await updateUser(user.id, {
+        isActive: !user.isActive,
+      });
+
+      await loadUsers();
+    } catch (error) {
+      setPageError(error.response?.data?.message || 'Failed to update status.');
+    }
   };
 
   const columns = [
@@ -246,7 +256,6 @@ const UsersPage = () => {
       minWidth: 280,
       headerAlign: 'center',
       align: 'center',
-      valueGetter: (_value, row) => `${row.firstName} ${row.lastName}`,
       renderCell: (params) => (
         <Box
           sx={{
@@ -261,10 +270,7 @@ const UsersPage = () => {
             direction="row"
             alignItems="center"
             spacing={1.5}
-            sx={{
-              width: 230,
-              justifyContent: 'flex-start',
-            }}
+            sx={{ width: 230, justifyContent: 'flex-start' }}
           >
             <Avatar
               sx={{
@@ -295,12 +301,7 @@ const UsersPage = () => {
 
               <Typography
                 variant="caption"
-                sx={{
-                  color: '#71717a',
-                  lineHeight: 1.2,
-                  display: 'block',
-                  mt: 0.5,
-                }}
+                sx={{ color: '#71717a', display: 'block', mt: 0.5 }}
               >
                 @{params.row.username}
               </Typography>
@@ -328,7 +329,7 @@ const UsersPage = () => {
           color={
             params.value === 'admin'
               ? 'secondary'
-              : params.value === 'coach'
+              : params.value === 'editor'
                 ? 'primary'
                 : 'default'
           }
@@ -343,13 +344,6 @@ const UsersPage = () => {
       headerAlign: 'center',
       align: 'center',
       valueFormatter: (value) => labelize(value),
-    },
-    {
-      field: 'contactNumber',
-      headerName: 'Contact No.',
-      width: 150,
-      headerAlign: 'center',
-      align: 'center',
     },
     {
       field: 'isActive',
@@ -369,7 +363,7 @@ const UsersPage = () => {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 220,
+      width: 290,
       headerAlign: 'center',
       align: 'center',
       sortable: false,
@@ -393,13 +387,21 @@ const UsersPage = () => {
             size="small"
             variant="contained"
             color={params.row.isActive ? 'warning' : 'success'}
-            onClick={() => handleToggleStatus(params.row.id)}
-            sx={{
-              borderRadius: '8px',
-              fontWeight: 900,
-            }}
+            onClick={() => handleToggleStatus(params.row)}
+            sx={{ borderRadius: '8px', fontWeight: 900 }}
           >
             {params.row.isActive ? 'Deactivate' : 'Activate'}
+          </Button>
+
+          <Button
+            size="small"
+            variant="contained"
+            color="error"
+            startIcon={<DeleteRoundedIcon />}
+            onClick={() => handleDelete(params.row.id)}
+            sx={{ borderRadius: '8px', fontWeight: 900 }}
+          >
+            Delete
           </Button>
         </Stack>
       ),
@@ -408,42 +410,58 @@ const UsersPage = () => {
 
   return (
     <Box sx={{ width: '100%' }}>
-<Stack
-  direction={{ xs: 'column', sm: 'row' }}
-  alignItems={{ xs: 'flex-start', sm: 'center' }}
-  gap={2}
-  sx={{ mb: 3, width: '100%' }}
->
-  <Box>
-    <Typography variant="h4" sx={{ fontWeight: 950 }}>
-      Users
-    </Typography>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        gap={2}
+        sx={{ mb: 3, width: '100%' }}
+      >
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 950 }}>
+            Users
+          </Typography>
 
-    <Typography sx={{ color: '#71717a', mt: 0.8 }}>
-      Search, filter, add, and manage MJ Lifting Club users.
-    </Typography>
-  </Box>
+          <Typography sx={{ color: '#71717a', mt: 0.8 }}>
+            Search, filter, add, and manage users from MongoDB.
+          </Typography>
+        </Box>
 
-  <Button
-    variant="contained"
-    startIcon={<AddRoundedIcon />}
-    onClick={handleOpenAdd}
-    sx={{
-      ml: { xs: 0, sm: 'auto' },
-      backgroundColor: '#18181b',
-      borderRadius: '10px',
-      px: 3,
-      py: 1.2,
-      fontWeight: 900,
-      boxShadow: '4px 4px 0 #71717a',
-      '&:hover': {
-        backgroundColor: '#27272a',
-      },
-    }}
-  >
-    Add User
-  </Button>
-</Stack>
+        <Button
+          variant="contained"
+          startIcon={<AddRoundedIcon />}
+          onClick={handleOpenAdd}
+          sx={{
+            ml: { xs: 0, sm: 'auto' },
+            backgroundColor: '#18181b',
+            borderRadius: '10px',
+            px: 3,
+            py: 1.2,
+            fontWeight: 900,
+            boxShadow: '4px 4px 0 #71717a',
+            '&:hover': {
+              backgroundColor: '#27272a',
+            },
+          }}
+        >
+          Add User
+        </Button>
+      </Stack>
+
+      {pageError && (
+        <Box
+          sx={{
+            mb: 2,
+            border: '2px solid #dc2626',
+            borderRadius: '10px',
+            backgroundColor: '#fee2e2',
+            color: '#991b1b',
+            p: 2,
+            fontWeight: 900,
+          }}
+        >
+          {pageError}
+        </Box>
+      )}
 
       <Card
         elevation={0}
@@ -470,7 +488,7 @@ const UsersPage = () => {
               label="Search users"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Search by first name, last name, email, or username"
+              placeholder="Search by name, email, or username"
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
@@ -576,29 +594,14 @@ const UsersPage = () => {
                 border: '2px solid #e4e4e7',
                 borderRadius: '10px',
                 overflow: 'hidden',
-
-                '& .MuiDataGrid-columnHeaders': {
-                  backgroundColor: '#f4f4f5',
-                },
-
                 '& .MuiDataGrid-columnHeaderTitle': {
                   fontWeight: 950,
                 },
-
                 '& .MuiDataGrid-cell': {
                   display: 'flex',
                   alignItems: 'center',
                   fontSize: 14,
                   outline: 'none',
-                },
-
-                '& .MuiDataGrid-row': {
-                  maxHeight: '72px !important',
-                  minHeight: '72px !important',
-                },
-
-                '& .MuiDataGrid-footerContainer': {
-                  minHeight: 58,
                 },
               }}
             />
@@ -707,13 +710,19 @@ const UsersPage = () => {
               value={form.password}
               onChange={handleChange('password')}
               error={Boolean(errors.password)}
-              helperText={errors.password || 'Password must be at least 8 characters'}
+              helperText={
+                editingUser
+                  ? errors.password || 'Leave blank to keep current password'
+                  : errors.password || 'Password must be at least 8 characters'
+              }
             />
 
             <TextField
               label="Address"
               value={form.address}
               onChange={handleChange('address')}
+              error={Boolean(errors.address)}
+              helperText={errors.address}
             />
 
             <Stack direction="row" alignItems="center" spacing={1}>
@@ -721,6 +730,7 @@ const UsersPage = () => {
                 checked={form.isActive}
                 onChange={handleChange('isActive')}
               />
+
               <Typography fontWeight={800}>
                 {form.isActive ? 'Active user' : 'Inactive user'}
               </Typography>
@@ -729,13 +739,7 @@ const UsersPage = () => {
         </DialogContent>
 
         <DialogActions sx={{ p: 2 }}>
-          <Button
-            onClick={handleClose}
-            sx={{
-              color: '#18181b',
-              fontWeight: 900,
-            }}
-          >
+          <Button onClick={handleClose} sx={{ color: '#18181b', fontWeight: 900 }}>
             Cancel
           </Button>
 

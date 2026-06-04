@@ -2,6 +2,8 @@ import './App.css';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 
 import Layout from './components/Layout';
+import RequireRole from './components/RequireRole';
+
 import AuthLayout from './layouts/AuthLayout';
 import DashLayout from './layouts/DashLayout';
 
@@ -18,6 +20,7 @@ import SignUpPage from './pages/AuthPages/SignUpPage';
 import DashboardPage from './pages/DashboardPages/DashboardPage';
 import ReportsPage from './pages/DashboardPages/ReportsPage';
 import UsersPage from './pages/DashboardPages/UsersPage';
+import DashArticleListPage from './pages/DashboardPages/DashArticleListPage';
 
 const routes = [
   {
@@ -27,21 +30,21 @@ const routes = [
     children: [
       {
         index: true,
-        element: <HomePage />
+        element: <HomePage />,
       },
       {
         path: 'about',
-        element: <AboutPage />
+        element: <AboutPage />,
       },
       {
         path: 'articles',
-        element: <ArticleListPage />
+        element: <ArticleListPage />,
       },
       {
         path: 'articles/:name',
-        element: <ArticlePage />
-      }
-    ]
+        element: <ArticlePage />,
+      },
+    ],
   },
   {
     path: '/auth',
@@ -50,45 +53,57 @@ const routes = [
     children: [
       {
         index: true,
-        element: <Navigate to="/auth/signin" replace />
+        element: <Navigate to="/auth/signin" replace />,
       },
       {
         path: 'signin',
-        element: <SignInPage />
+        element: <SignInPage />,
       },
       {
         path: 'signup',
-        element: <SignUpPage />
-      }
-    ]
+        element: <SignUpPage />,
+      },
+    ],
   },
   {
     path: '/dashboard',
-    element: <DashLayout />,
+    element: (
+      <RequireRole allowedRoles={['admin', 'editor']}>
+        <DashLayout />
+      </RequireRole>
+    ),
     errorElement: <NotFoundPage />,
     children: [
       {
         index: true,
-        element: <DashboardPage />
+        element: <DashboardPage />,
       },
       {
         path: 'reports',
-        element: <ReportsPage />
+        element: <ReportsPage />,
+      },
+      {
+        path: 'articles',
+        element: <DashArticleListPage />,
       },
       {
         path: 'users',
-        element: <UsersPage />
-      }
-    ]
+        element: (
+          <RequireRole allowedRoles={['admin']}>
+            <UsersPage />
+          </RequireRole>
+        ),
+      },
+    ],
   },
   {
     path: '/guide-07-coming-soon',
-    element: <Guide07NotFoundPage />
+    element: <Guide07NotFoundPage />,
   },
   {
     path: '*',
-    element: <NotFoundPage />
-  }
+    element: <NotFoundPage />,
+  },
 ];
 
 const router = createBrowserRouter(routes);

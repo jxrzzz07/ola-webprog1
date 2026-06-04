@@ -35,6 +35,7 @@ import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded';
 import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
+import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
 
 import logo from '../assets/logo.png';
 
@@ -75,9 +76,15 @@ const dashboardLinks = [
     icon: <AssessmentRoundedIcon />,
   },
   {
+    label: 'Articles',
+    to: '/dashboard/articles',
+    icon: <ArticleRoundedIcon />,
+  },
+  {
     label: 'Users',
     to: '/dashboard/users',
     icon: <PeopleAltRoundedIcon />,
+    adminOnly: true,
   },
 ];
 
@@ -88,9 +95,14 @@ const pageTitles = {
 };
 
 const DashLayoutContent = () => {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const location = useLocation();
-  const isDesktop = useMediaQuery('(min-width:900px)');
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const location = useLocation();
+    const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+
+    const visibleDashboardLinks = dashboardLinks.filter(
+    (item) => !item.adminOnly || storedUser?.role === 'admin'
+    );
+    const isDesktop = useMediaQuery('(min-width:900px)');
 
   const handleDrawerToggle = () => {
     setMobileOpen((current) => !current);
@@ -163,7 +175,7 @@ const DashLayoutContent = () => {
         </Typography>
 
         <List sx={{ mt: 1.5 }}>
-          {dashboardLinks.map((item) => {
+          {visibleDashboardLinks.map((item) => {
             const selected =
               item.to === '/dashboard'
                 ? location.pathname === '/dashboard'
@@ -266,11 +278,15 @@ const DashLayoutContent = () => {
         </Button>
 
         <Button
-          component={Link}
-          to="/auth/signin"
-          fullWidth
-          startIcon={<LogoutRoundedIcon />}
-          sx={{
+        component={Link}
+        to="/auth/signin"
+        fullWidth
+        startIcon={<LogoutRoundedIcon />}
+        onClick={() => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+        }}
+        sx={{
             mt: 1,
             justifyContent: 'flex-start',
             color: '#a1a1aa',
@@ -278,12 +294,12 @@ const DashLayoutContent = () => {
             py: 1.2,
             fontWeight: 800,
             '&:hover': {
-              color: '#ffffff',
-              backgroundColor: 'rgba(255,255,255,0.08)',
+            color: '#ffffff',
+            backgroundColor: 'rgba(255,255,255,0.08)',
             },
-          }}
+        }}
         >
-          Log Out
+        Log Out
         </Button>
       </Box>
     </Box>
